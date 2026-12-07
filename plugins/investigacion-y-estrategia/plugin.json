@@ -1,0 +1,17 @@
+{
+  "name": "investigacion-y-estrategia",
+  "displayName": "Investigación Verificada, Auditoría Académica, Estrategia y Legal",
+  "version": "2.0.0",
+  "description": "Triangulación documental de fuentes primarias, auditoría bibliográfica en 4 ejes con validador de citas/DOIs, planificación de proyectos, panel asesor de 5 perspectivas y revisión contractual.",
+  "author": {
+    "name": "Dereck2102",
+    "url": "https://github.com/Dereck2102/gemini_skills"
+  },
+  "repository": "https://github.com/Dereck2102/gemini_skills",
+  "suggestedPrompts": [
+    "Audita todas las citas y DOIs de este manuscrito comprobando existencia, retractaciones y soporte real",
+    "Estresa esta decisión de construir vs comprar con el panel asesor de 5 perspectivas",
+    "Revisa las cláusulas de responsabilidad, confidencialidad y terminación de este borrador de contrato"
+  ]
+}
+

@@ -1,0 +1,17 @@
+{
+  "name": "datos-e-ia",
+  "displayName": "Ciencia de Datos, Big Data e Ingeniería IA/ML",
+  "version": "2.0.0",
+  "description": "Análisis estadístico y experimentación sin fugas de datos, diseño de pipelines ETL/streaming idempotentes con backfill seguro e ingeniería de sistemas RAG y agentes LLM guiada por evaluaciones.",
+  "author": {
+    "name": "Dereck2102",
+    "url": "https://github.com/Dereck2102/gemini_skills"
+  },
+  "repository": "https://github.com/Dereck2102/gemini_skills",
+  "suggestedPrompts": [
+    "Audita este pipeline de entrenamiento para detectar posibles fugas temporales de datos",
+    "Diseña el contrato de ingestión idempotente y plan de backfill para esta tabla de eventos",
+    "Construye la suite de evaluación reservada y controles de aislamiento multi-tenant para este RAG"
+  ]
+}
+

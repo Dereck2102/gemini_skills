@@ -1,0 +1,17 @@
+{
+  "name": "ingenieria-software",
+  "displayName": "Ingeniería de Software, Arquitectura y Sistemas UI",
+  "version": "2.0.0",
+  "description": "Desarrollo fullstack disciplinado por fases, revisión crítica independiente de diffs y pruebas, arquitectura de sistemas con ADRs y extracción de sistemas de diseño desde sitios vivos.",
+  "author": {
+    "name": "Dereck2102",
+    "url": "https://github.com/Dereck2102/gemini_skills"
+  },
+  "repository": "https://github.com/Dereck2102/gemini_skills",
+  "suggestedPrompts": [
+    "Implementa esta funcionalidad respetando contratos existentes y verifica con pruebas de borde",
+    "Redacta un ADR comparando alternativas de migración sin tiempo de inactividad",
+    "Inspecciona esta URL en vivo y extrae su sistema de diseño completo en DESIGN.md"
+  ]
+}
+

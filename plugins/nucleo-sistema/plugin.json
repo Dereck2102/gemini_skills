@@ -1,0 +1,17 @@
+{
+  "name": "nucleo-sistema",
+  "displayName": "Núcleo Operativo y Gobernanza",
+  "version": "2.0.0",
+  "description": "Orquestación epistémica multi-dominio, enrutamiento de modelos por riesgo/cuota, ahorro de contexto, continuidad entre sesiones y gobernanza de skills y plugins.",
+  "author": {
+    "name": "Dereck2102",
+    "url": "https://github.com/Dereck2102/gemini_skills"
+  },
+  "repository": "https://github.com/Dereck2102/gemini_skills",
+  "suggestedPrompts": [
+    "Audita el catálogo de plugins, agentes y skills verificando enlaces y descripciones",
+    "Prepara un documento de traspaso (HANDOFF.md) con estado verificado y decisiones activas",
+    "Evalúa qué perfil de modelo y estrategia de subagentes conviene para esta migración"
+  ]
+}
+

@@ -1,0 +1,17 @@
+{
+  "name": "ciberseguridad-y-sre",
+  "displayName": "Ciberseguridad Defensiva, SRE, Cumplimiento y Strix",
+  "version": "2.0.0",
+  "description": "Auditoría estática source-to-sink, autorización multi-tenant, fiabilidad SRE (SLI/SLO, alertas, respaldos), mapeo normativo ISO/NIST/COBIT/ITIL y flujos autorizados con Strix.",
+  "author": {
+    "name": "Dereck2102",
+    "url": "https://github.com/Dereck2102/gemini_skills"
+  },
+  "repository": "https://github.com/Dereck2102/gemini_skills",
+  "suggestedPrompts": [
+    "Audita defensivamente la autorización multi-tenant y manejo de secretos en estos módulos",
+    "Define los SLIs, SLOs, alertas basadas en síntomas y protocolo de respaldo/rollback del servicio",
+    "Mapea nuestros controles actuales contra ISO/IEC 27001:2022 o NIST CSF 2.0 identificando brechas"
+  ]
+}
+

@@ -1,0 +1,17 @@
+{
+  "name": "editorial-y-voz",
+  "displayName": "Redacción Ejecutiva, Voz Personal, Narrativa y Control Antislop",
+  "version": "2.0.0",
+  "description": "Comunicación ejecutiva BLUF con conservación proposicional estricta, clonación ética de voz propia por canal, edición narrativa StoryScope (ES/EN) y linter determinista contra muletillas de IA.",
+  "author": {
+    "name": "Dereck2102",
+    "url": "https://github.com/Dereck2102/gemini_skills"
+  },
+  "repository": "https://github.com/Dereck2102/gemini_skills",
+  "suggestedPrompts": [
+    "Sintetiza este informe técnico en un memo ejecutivo BLUF conservando todas las cifras y límites",
+    "Construye mi Ficha de Voz por canal a partir de estas muestras y redacta este mensaje con mi estilo",
+    "Audita y limpia de muletillas IA y simetrías artificiales este artículo con lint_prose.py"
+  ]
+}
+
