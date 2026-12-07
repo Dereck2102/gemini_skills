@@ -1,0 +1,7 @@
+# Normalización multiplataforma de finales de línea (LF) para scripts, JSON y Markdown
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
