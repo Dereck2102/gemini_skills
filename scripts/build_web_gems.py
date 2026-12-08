@@ -2,8 +2,8 @@
 """Compilador de paquetes especializados de Gems e Información Guardada para Gemini Web.
 
 Transforma cada suite modular de `plugins/<suite>/` en un paquete listo para
-`gemini.google.com/gems` dentro de `dist/gemini-web/`, evitando el antipatrón de
-un único SKILL.md monolítico de 50+ KB que diluye la atención del modelo.
+`gemini.google.com/gems` dentro de `dist/gemini-web/`, manteniendo cada Gem
+enfocado en sus propios flujos, plantillas y criterios de verificación.
 
 Por cada suite genera:
 - `dist/gemini-web/<NN-suite>/INSTRUCCIONES_SISTEMA.md`: prompt compacto del Gem (< 7500 caracteres)
@@ -174,7 +174,7 @@ def build_install_guide(compiled: list[dict[str, str]]) -> str:
     )
     return f"""# Guía de despliegue en Gemini Web (Gems + Información guardada)
 
-En lugar de pegar un único archivo `SKILL.md` monolítico de más de 50 KB (que mezcla programación, ficción, citas APA y ciberseguridad en la misma ventana y vuelve torpe al modelo), este compilador divide el catálogo en **1 configuración global ligera** + **6 Gems especializados de dominio**.
+Esta distribución organiza el catálogo en **1 configuración global ligera** (para todos tus chats generales) y **6 Gems especializados por dominio**, manteniendo cada Gem enfocado en sus propios flujos, plantillas y criterios de verificación.
 
 ## Paso 1: Configurar «Información guardada» global (2 minutos)
 1. Abre `https://gemini.google.com/saved-info`.
@@ -199,6 +199,10 @@ python scripts/build_web_gems.py
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     ap = argparse.ArgumentParser(description="Compila las suites de plugins en paquetes de Gems para Gemini Web.")
     ap.add_argument("--plugins-dir", default="plugins", help="Carpeta raíz de plugins")
     ap.add_argument("--out-dir", default="dist/gemini-web", help="Carpeta de salida para Gemini Web")
