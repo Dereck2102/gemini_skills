@@ -1,7 +1,7 @@
 {
   "name": "ciberseguridad-y-sre",
   "displayName": "Ciberseguridad Defensiva, SRE, Cumplimiento y Strix",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "Auditoría estática source-to-sink, autorización multi-tenant, fiabilidad SRE (SLI/SLO, alertas, respaldos), mapeo normativo ISO/NIST/COBIT/ITIL y flujos autorizados con Strix.",
   "author": {
     "name": "Dereck2102",

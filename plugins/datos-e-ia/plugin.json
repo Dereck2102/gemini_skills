@@ -1,7 +1,7 @@
 {
   "name": "datos-e-ia",
   "displayName": "Ciencia de Datos, Big Data e Ingeniería IA/ML",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "Análisis estadístico y experimentación sin fugas de datos, diseño de pipelines ETL/streaming idempotentes con backfill seguro e ingeniería de sistemas RAG y agentes LLM guiada por evaluaciones.",
   "author": {
     "name": "Dereck2102",

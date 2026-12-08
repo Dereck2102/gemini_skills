@@ -1,7 +1,7 @@
 {
   "name": "nucleo-sistema",
   "displayName": "Núcleo Operativo y Gobernanza",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "Orquestación epistémica multi-dominio, enrutamiento de modelos por riesgo/cuota, ahorro de contexto, continuidad entre sesiones y gobernanza de skills y plugins.",
   "author": {
     "name": "Dereck2102",

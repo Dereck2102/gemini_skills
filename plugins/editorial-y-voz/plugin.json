@@ -1,7 +1,7 @@
 {
   "name": "editorial-y-voz",
   "displayName": "Redacción Ejecutiva, Voz Personal, Narrativa y Control Antislop",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "Comunicación ejecutiva BLUF con conservación proposicional estricta, clonación ética de voz propia por canal, edición narrativa StoryScope (ES/EN) y linter determinista contra muletillas de IA.",
   "author": {
     "name": "Dereck2102",

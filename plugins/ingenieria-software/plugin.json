@@ -1,7 +1,7 @@
 {
   "name": "ingenieria-software",
   "displayName": "Ingeniería de Software, Arquitectura y Sistemas UI",
-  "version": "2.0.0",
+  "version": "1.0.0",
   "description": "Desarrollo fullstack disciplinado por fases, revisión crítica independiente de diffs y pruebas, arquitectura de sistemas con ADRs y extracción de sistemas de diseño desde sitios vivos.",
   "author": {
     "name": "Dereck2102",
