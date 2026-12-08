@@ -2,11 +2,14 @@
 """Suite de pruebas automatizadas para todos los validadores, linters, compilador e instalador."""
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -15,6 +18,7 @@ AUDIT_SKILL_SCRIPT = (
     REPO_ROOT / "plugins" / "nucleo-sistema" / "skills" / "gobernanza-de-skills" / "scripts" / "audit_catalog.py"
 )
 BUILD_GEMS_SCRIPT = REPO_ROOT / "scripts" / "build_web_gems.py"
+BUILD_RELEASE_SCRIPT = REPO_ROOT / "scripts" / "build_release.py"
 INSTALL_SCRIPT = REPO_ROOT / "scripts" / "install_local.py"
 WCAG_SCRIPT = (
     REPO_ROOT / "plugins" / "ingenieria-software" / "skills" / "website-to-design-md" / "scripts" / "validate_design_tokens.py"
@@ -172,6 +176,90 @@ class TestCatalogAndScripts(unittest.TestCase):
             self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
             self.assertEqual(len(list(out.glob("*/INSTRUCCIONES_SISTEMA.md"))), 6)
 
+    def test_audit_catalog_ascii_stdout_resilience(self) -> None:
+        env = os.environ.copy()
+        env["PYTHONIOENCODING"] = "ascii"
+        res = subprocess.run(
+            [sys.executable, str(AUDIT_ROOT_SCRIPT), "--root", str(REPO_ROOT / "plugins"), "--strict-warnings"],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        self.assertEqual(res.returncode, 0, msg=res.stderr)
+
+    def test_check_citations_semicolon_multiline_and_parenthesized_doi(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = Path(tmp) / "paper.md"
+            doc.write_text(
+                "Trabajos previos (Bloom et al., 2015; cf. De la Cruz, 2022; Fantasma, 2024) muestran esto.\n\n"
+                "## Referencias\n"
+                "- Bloom, N., & Liang, J. (2015). Study.\n"
+                "  https://doi.org/10.1016/S0140-6736(03)14369-3\n"
+                "- De la Cruz, M. (2022). Continuación\n"
+                "  en segunda línea.\n",
+                encoding="utf-8",
+            )
+            out_json = Path(tmp) / "rep.json"
+            res = subprocess.run(
+                [sys.executable, str(CITATIONS_SCRIPT), str(doc), "--json", str(out_json)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res.returncode, 1)
+            data = json.loads(out_json.read_text(encoding="utf-8"))
+            self.assertEqual(data["valid_syntax_dois"], ["10.1016/S0140-6736(03)14369-3"])
+            self.assertEqual(data["potential_orphan_author_year_citations"], ["Fantasma (2024)"])
+
+    def test_lint_prose_detects_inverted_question_closer(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            doc = Path(tmp) / "closer.md"
+            doc.write_text("El sistema funciona así. ¿Quieres que profundice en los detalles?\n", encoding="utf-8")
+            res = subprocess.run(
+                [sys.executable, str(PROSE_SCRIPT), str(doc)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res.returncode, 1, msg=res.stdout)
+            self.assertIn("cierre_ritual", res.stdout)
+
+    def test_build_release_creates_valid_zips_and_checksums(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out_rel = Path(tmp) / "rel"
+            out_web = Path(tmp) / "web"
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(BUILD_RELEASE_SCRIPT),
+                    "--version",
+                    "1.0.0",
+                    "--out-dir",
+                    str(out_rel),
+                    "--web-dir",
+                    str(out_web),
+                ],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+            ver_dir = out_rel / "v1.0.0"
+            sums_file = ver_dir / "SHA256SUMS.txt"
+            self.assertTrue(sums_file.is_file())
+            self.assertTrue((ver_dir / "RELEASE_NOTES.md").is_file())
+            lines = [ln.strip() for ln in sums_file.read_text(encoding="utf-8").splitlines() if ln.strip()]
+            self.assertEqual(len(lines), 3)
+            for ln in lines:
+                expected_hash, fname = ln.split()
+                zpath = ver_dir / fname
+                self.assertTrue(zpath.is_file())
+                actual_hash = hashlib.sha256(zpath.read_bytes()).hexdigest()
+                self.assertEqual(actual_hash, expected_hash)
+                with zipfile.ZipFile(zpath, "r") as zf:
+                    self.assertIsNone(zf.testzip())
+
 
 if __name__ == "__main__":
     unittest.main()
+

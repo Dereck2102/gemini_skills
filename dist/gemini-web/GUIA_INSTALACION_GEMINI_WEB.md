@@ -1,6 +1,6 @@
 # Guía de despliegue en Gemini Web (Gems + Información guardada)
 
-En lugar de pegar un único archivo `SKILL.md` monolítico de más de 50 KB (que mezcla programación, ficción, citas APA y ciberseguridad en la misma ventana y vuelve torpe al modelo), este compilador divide el catálogo en **1 configuración global ligera** + **6 Gems especializados de dominio**.
+Esta distribución organiza el catálogo en **1 configuración global ligera** (para todos tus chats generales) y **6 Gems especializados por dominio**, manteniendo cada Gem enfocado en sus propios flujos, plantillas y criterios de verificación.
 
 ## Paso 1: Configurar «Información guardada» global (2 minutos)
 1. Abre `https://gemini.google.com/saved-info`.

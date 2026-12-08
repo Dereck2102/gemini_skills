@@ -338,7 +338,7 @@ Inspecciona una página o aplicación web **renderizada en vivo** para producir 
 **Salida esperada tras inspección con `browser` + `validate_design_tokens.py`:**
 - Creado `docs/DESIGN.md` a partir de viewport `1440×900` y `390×844` (temas `:root` y `[data-theme="dark"]`).
 - **Tokens verificados:** tipografía `Inter` (`16px/1.6` cuerpo, `36px/1.15` `h1`, `-0.02em` tracking) y `JetBrains Mono` en código; escala espacial base `4px`; radio `8px` en controles y `12px` en tarjetas.
-- **Contraste calculado (`validate_design_tokens.py`):** texto primario `#0F172A` sobre `#FFFFFF` (`17.85:1`, AAA); texto secundario `#475569` sobre `#F8FAFC` (`7.12:1`, AAA); acento `#2563EB` con texto `#FFFFFF` (`5.17:1`, AA).
+- **Contraste calculado (`validate_design_tokens.py`):** texto primario `#0F172A` sobre `#FFFFFF` (`17.85:1`, AAA); texto secundario `#475569` sobre `#F8FAFC` (`7.24:1`, AAA); acento `#2563EB` con texto `#FFFFFF` (`5.17:1`, AA).
 - **Brechas declaradas:** estados de validación de error en formulario de registro marcados `[no observados]` para no enviar datos al servidor en producción.
 
 
