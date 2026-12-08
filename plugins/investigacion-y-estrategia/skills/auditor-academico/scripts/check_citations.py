@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 DOI_CANDIDATE_RE = re.compile(
-    r"(?:https?://(?:dx\.)?doi\.org/|doi:\s*)(10\.[^\s)\]>\"']+)|\b(10\.\d{4,9}/[^\s)\]>\"']+)",
+    r"(?:https?://(?:dx\.)?doi\.org/|doi:\s*)(10\.[^\s\]>\"']+)|\b(10\.\d{4,9}/[^\s\]>\"']+)",
     re.IGNORECASE,
 )
 VALID_DOI_RE = re.compile(r"^10\.\d{4,9}/[-._;()/:A-Za-z0-9]+$")
@@ -38,6 +38,12 @@ BIB_HEADER_RE = re.compile(
 PAREN_AUTHOR_YEAR_RE = re.compile(
     r"\(([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúñÑ'-]+(?:\s+(?:et\s+al\.|(?:&|y|and)\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúñÑ'-]+))?),\s*(\d{4}[a-z]?)\)"
 )
+PAREN_BLOCK_RE = re.compile(r"\(([^()\n]{4,240})\)")
+SEGMENT_AUTHOR_YEAR_RE = re.compile(
+    r"(?:^(?:véase|ver|see|cf\.|e\.g\.,?)\s+)?([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúñÑ'-]+(?:\s+(?:de\s+la|de|del|van|von)\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúñÑ'-]+)?)"
+    r"(?:\s+et\s+al\.?|\s*(?:&|y|and)\s*[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúñÑ'-]+)?,\s*(\d{4}[a-z]?)\b",
+    re.IGNORECASE,
+)
 NARRATIVE_AUTHOR_YEAR_RE = re.compile(
     r"\b([A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúñÑ'-]+)(?:\s+et\s+al\.|\s+(?:y|and|&)\s+[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚáéíóúñÑ'-]+)?\s+\((\d{4}[a-z]?)\)"
 )
@@ -46,7 +52,36 @@ LATEX_CITE_RE = re.compile(r"\\cite[a-zA-Z]*\*?\{([^}]+)\}")
 
 
 def clean_doi(raw: str) -> str:
-    return raw.rstrip(".,;:)]>\"'")
+    raw = raw.rstrip(".,;:]>\"'")
+    while raw.endswith(")") and raw.count(")") > raw.count("("):
+        raw = raw[:-1].rstrip(".,;:]>\"'")
+    return raw
+
+
+def parse_bib_entries(bib_text: str) -> list[str]:
+    entries: list[str] = []
+    current: list[str] = []
+    entry_start_re = re.compile(r"^(?:[-*•]\s+|(?:\[\d+\]|\d+\.)\s+)")
+
+    def flush() -> None:
+        if current:
+            entries.append(" ".join(current))
+            current.clear()
+
+    for raw_ln in bib_text.splitlines():
+        ln = raw_ln.strip()
+        if not ln or ln.startswith("#"):
+            flush()
+            continue
+        if entry_start_re.match(ln):
+            flush()
+            current.append(ln)
+        elif current:
+            current.append(ln)
+        else:
+            current.append(ln)
+    flush()
+    return entries
 
 
 def expand_ieee(expr: str) -> list[int]:
@@ -70,6 +105,10 @@ def extract_first_surname(author_chunk: str) -> str:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     ap = argparse.ArgumentParser(description="Verifica consistencia estructural de citas, bibliografía y DOIs.")
     ap.add_argument("manuscript", help="Ruta al documento (.md, .txt, .tex)")
     ap.add_argument("--json", dest="json_out", help="Guardar salida JSON en esta ruta")
@@ -110,6 +149,11 @@ def main() -> int:
     author_year_cites: set[tuple[str, str]] = set()
     for m in PAREN_AUTHOR_YEAR_RE.finditer(body_text):
         author_year_cites.add((extract_first_surname(m.group(1)), m.group(2)[:4]))
+    for block in PAREN_BLOCK_RE.finditer(body_text):
+        for seg in block.group(1).split(";"):
+            m_seg = SEGMENT_AUTHOR_YEAR_RE.search(seg.strip())
+            if m_seg and m_seg.group(1)[0].isupper():
+                author_year_cites.add((extract_first_surname(m_seg.group(1)), m_seg.group(2)[:4]))
     for m in NARRATIVE_AUTHOR_YEAR_RE.finditer(body_text):
         author_year_cites.add((m.group(1).lower(), m.group(2)[:4]))
 
@@ -126,22 +170,24 @@ def main() -> int:
     # 3. Cruzar contra sección de bibliografía si está presente
     orphan_author_year: list[str] = []
     bib_lines: list[str] = []
+    bib_entries: list[str] = []
     missing_ieee_entries: list[int] = []
 
     if bib_text:
         bib_lines = [ln.strip() for ln in bib_text.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+        bib_entries = parse_bib_entries(bib_text)
         for surname, year in sorted(author_year_cites):
             # Comprueba que apellido y año coexistan en la MISMA entrada bibliográfica
             surname_re = re.compile(rf"\b{re.escape(surname)}\b", re.IGNORECASE)
-            matched = any(surname_re.search(entry) and year in entry for entry in bib_lines)
+            matched = any(surname_re.search(entry) and year in entry for entry in bib_entries)
             if not matched:
                 orphan_author_year.append(f"{surname.title()} ({year})")
 
         if ieee_nums:
             bib_numbered = {
                 int(m.group(1) or m.group(2))
-                for ln in bib_lines
-                for m in [re.match(r"^(?:\[(\d+)\]|(\d+)\.)\s+", ln)]
+                for entry in bib_entries
+                for m in [re.match(r"^(?:\[(\d+)\]|(\d+)\.)\s+", entry)]
                 if m
             }
             if bib_numbered:
@@ -151,6 +197,7 @@ def main() -> int:
         "file": str(path),
         "bibliography_section_found": bool(bib_match),
         "bibliography_nonempty_lines": len(bib_lines),
+        "bibliography_entries_count": len(bib_entries),
         "author_year_citations_count": len(author_year_cites),
         "numeric_citations_count": len(ieee_nums),
         "latex_cite_keys_count": len(latex_keys),

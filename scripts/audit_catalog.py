@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any
 
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
 LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 PATH_RE = re.compile(r"`((?:references|scripts|assets|examples|resources)/[^`\s]+)`")
 TRIGGER_HINTS = (
@@ -239,6 +240,12 @@ def audit_plugin_manifest(plugin_json: Path) -> dict[str, Any]:
     if not desc:
         issues.append({"level": "error", "message": "falta `description` en plugin.json"})
 
+    version = data.get("version")
+    if version is None or not str(version).strip():
+        issues.append({"level": "warn", "message": "se recomienda declarar `version` SemVer en plugin.json"})
+    elif not isinstance(version, str) or not SEMVER_RE.match(version.strip()):
+        issues.append({"level": "error", "message": f"`version` inválida en plugin.json: '{version}' (esperado SemVer X.Y.Z)"})
+
     prompts = data.get("suggestedPrompts")
     if prompts is not None:
         if not isinstance(prompts, list) or not all(isinstance(p, str) and p.strip() for p in prompts):
@@ -390,6 +397,10 @@ def detect_duplicates(items: list[dict[str, Any]], label: str) -> None:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     ap = argparse.ArgumentParser(description="Audita plugins, subagentes y skills del repositorio.")
     ap.add_argument("--root", default="plugins", help="Directorio raíz a inspeccionar (por defecto: plugins)")
     ap.add_argument("--json", dest="json_out", help="Ruta opcional para guardar reporte JSON")

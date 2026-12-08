@@ -48,9 +48,11 @@ PATTERNS: list[tuple[str, str, re.Pattern[str]]] = [
         "cierre_ritual",
         "Cierre genérico o resumen redundante",
         re.compile(
-            r"\b(?:¿quieres\s+que\s+profundice|¿te\s+gustar[íi]a\s+que\s+profundice|"
-            r"¿hay\s+algo\s+m[áa]s\s+en\s+lo\s+que\s+pueda\s+ayudarte|espero\s+que\s+(?:esto\s+)?te\s+sea\s+de\s+utilidad|"
-            r"no\s+dudes\s+en\s+preguntar|i\s+hope\s+this\s+helps|let\s+me\s+know\s+if\s+you'?d\s+like\s+me\s+to\s+elaborate)\b",
+            r"(?:¿\s*|\b)(?:quieres\s+que\s+profundice|te\s+gustar[íi]a\s+que\s+profundice|"
+            r"hay\s+algo\s+m[áa]s\s+en\s+lo\s+que\s+pueda\s+ayudarte)\b|"
+            r"\b(?:espero\s+que\s+(?:esto\s+)?te\s+sea\s+de\s+utilidad|"
+            r"no\s+dudes\s+en\s+preguntar|i\s+hope\s+this\s+helps|"
+            r"let\s+me\s+know\s+if\s+you'?d\s+like\s+me\s+to\s+elaborate)\b",
             re.IGNORECASE,
         ),
     ),
@@ -141,6 +143,10 @@ def analyze_rhythm(prose_lines: list[str]) -> dict[str, float | int | bool]:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     ap = argparse.ArgumentParser(description="Audita vicios retóricos y patrones IA en archivos de texto/Markdown.")
     ap.add_argument("target_file", help="Ruta al archivo .md o .txt a revisar")
     ap.add_argument("--json", dest="json_out", help="Guardar reporte JSON detallado")

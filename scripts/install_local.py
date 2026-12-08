@@ -41,6 +41,10 @@ def collect_repo_inventory(repo_root: Path) -> tuple[list[Path], set[str], set[s
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     ap = argparse.ArgumentParser(description="Sincroniza las suites del repositorio con ~/.gemini/config.")
     ap.add_argument(
         "--config-dir",
@@ -51,6 +55,11 @@ def main() -> int:
         "--backup-root",
         default=str(Path.home() / ".gemini" / "config_backups"),
         help="Directorio donde guardar respaldos completos con marca temporal",
+    )
+    ap.add_argument(
+        "--no-backup",
+        action="store_true",
+        help="Omite la creación de respaldo previo en config_backups",
     )
     group = ap.add_mutually_exclusive_group(required=True)
     group.add_argument("--dry-run", action="store_true", help="Muestra el plan exacto sin modificar nada")
@@ -96,7 +105,7 @@ def main() -> int:
     print("=== PLAN DE SINCRONIZACIÓN LOCAL ===")
     print(f"Repositorio origen : {repo_root}")
     print(f"Config destino     : {config_dir}")
-    print(f"Respaldo previsto  : {backup_dir}")
+    print(f"Respaldo previsto  : {'omitido (--no-backup)' if args.no_backup else backup_dir}")
     print(f"Suites a instalar  : {', '.join(s.name for s in suites)} ({len(suites)} plugins)")
     print(f"Skills integradas  : {len(bundled_skills)}")
     print(f"Agentes integrados : {len(bundled_agents)}")
@@ -111,40 +120,44 @@ def main() -> int:
         print("\n[DRY-RUN] No se realizaron cambios en disco.")
         return 0
 
-    # 1. Crear respaldo completo antes de tocar cualquier archivo
-    backup_root.mkdir(parents=True, exist_ok=True)
-    backup_dir.mkdir(parents=False, exist_ok=False)
-    manifest: dict[str, object] = {
-        "timestamp": timestamp,
-        "source_config": str(config_dir),
-        "backed_up": [],
-    }
+    # 1. Crear respaldo completo antes de tocar cualquier archivo (salvo --no-backup)
+    if not args.no_backup:
+        backup_root.mkdir(parents=True, exist_ok=True)
+        backup_dir.mkdir(parents=False, exist_ok=False)
+        manifest: dict[str, object] = {
+            "timestamp": timestamp,
+            "source_config": str(config_dir),
+            "backed_up": [],
+        }
 
-    agents_md_target = config_dir / "AGENTS.md"
-    if agents_md_target.is_file():
-        shutil.copy2(agents_md_target, backup_dir / "AGENTS.md")
-        manifest["backed_up"].append("AGENTS.md")  # type: ignore[union-attr]
+        agents_md_target = config_dir / "AGENTS.md"
+        if agents_md_target.is_file():
+            shutil.copy2(agents_md_target, backup_dir / "AGENTS.md")
+            manifest["backed_up"].append("AGENTS.md")  # type: ignore[union-attr]
 
-    if loose_skills_dir.is_dir():
-        shutil.copytree(loose_skills_dir, backup_dir / "skills")
-        manifest["backed_up"].append("skills/")  # type: ignore[union-attr]
+        if loose_skills_dir.is_dir():
+            shutil.copytree(loose_skills_dir, backup_dir / "skills")
+            manifest["backed_up"].append("skills/")  # type: ignore[union-attr]
 
-    if loose_agents_dir.is_dir():
-        shutil.copytree(loose_agents_dir, backup_dir / "agents")
-        manifest["backed_up"].append("agents/")  # type: ignore[union-attr]
+        if loose_agents_dir.is_dir():
+            shutil.copytree(loose_agents_dir, backup_dir / "agents")
+            manifest["backed_up"].append("agents/")  # type: ignore[union-attr]
 
-    existing_suite_backups = backup_dir / "plugins"
-    for suite in suites:
-        dest_suite = target_plugins_dir / suite.name
-        if dest_suite.exists():
-            existing_suite_backups.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(dest_suite, existing_suite_backups / suite.name)
-            manifest["backed_up"].append(f"plugins/{suite.name}/")  # type: ignore[union-attr]
+        existing_suite_backups = backup_dir / "plugins"
+        for suite in suites:
+            dest_suite = target_plugins_dir / suite.name
+            if dest_suite.exists():
+                existing_suite_backups.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(dest_suite, existing_suite_backups / suite.name)
+                manifest["backed_up"].append(f"plugins/{suite.name}/")  # type: ignore[union-attr]
 
-    (backup_dir / "backup_manifest.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    print(f"\n[OK] Respaldo verificado en: {backup_dir}")
+        (backup_dir / "backup_manifest.json").write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        print(f"\n[OK] Respaldo verificado en: {backup_dir}")
+    else:
+        agents_md_target = config_dir / "AGENTS.md"
+        print("\n[INFO] Respaldo omitido por --no-backup.")
 
     # 2. Instalar las 6 suites en ~/.gemini/config/plugins/<suite> con staging atómico
     target_plugins_dir.mkdir(parents=True, exist_ok=True)
@@ -160,7 +173,7 @@ def main() -> int:
         )
         if dest_suite.exists():
             shutil.rmtree(dest_suite)
-        staging_suite.rename(dest_suite)
+        staging_suite.replace(dest_suite)
         print(f"[OK] Plugin instalado: {dest_suite}")
 
     # 3. Actualizar ~/.gemini/config/AGENTS.md
@@ -173,9 +186,13 @@ def main() -> int:
         shutil.rmtree(p)
     for p in loose_agents_to_archive:
         p.unlink()
+    for d in (loose_skills_dir, loose_agents_dir):
+        if d.is_dir() and not any(d.iterdir()):
+            d.rmdir()
+    estado_bkp = "omitido por --no-backup" if args.no_backup else "conservados en respaldo"
     print(
         f"[OK] Consolidación completada: retiradas {len(loose_skills_to_archive)} skills sueltas "
-        f"y {len(loose_agents_to_archive)} agentes sueltos (conservados en respaldo)."
+        f"y {len(loose_agents_to_archive)} agentes sueltos ({estado_bkp})."
     )
 
     return 0

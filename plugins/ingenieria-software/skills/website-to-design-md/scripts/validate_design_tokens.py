@@ -58,6 +58,10 @@ def classify_wcag(ratio: float) -> dict[str, str]:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
     ap = argparse.ArgumentParser(description="Audita tokens de color y contraste WCAG en DESIGN.md.")
     ap.add_argument("design_md", help="Ruta al archivo DESIGN.md")
     ap.add_argument("--json", dest="json_out", help="Guardar resultado estructurado en JSON")
