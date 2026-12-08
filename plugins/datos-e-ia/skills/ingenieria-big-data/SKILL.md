@@ -33,7 +33,7 @@ Diseña y construye flujos de ingestión, transformación y entrega de datos res
 3. **Procedimiento de Backfill y verificación de paridad**.
 
 ## Fronteras
-- Si el entorno objetivo es específicamente Databricks (Lakeflow / SDP / Unity Catalog / Structured Streaming en Databricks), carga además la skill especializada del plugin `databricks-*`.
+- Si el entorno objetivo es Databricks y tienes instalado el plugin opcional `databricks`, complementa con su skill específica (`databricks-pipelines`, `databricks-jobs`, etc.).
 - Diseño de bases de datos OLTP transaccionales de aplicación → `especificacion-y-arquitectura`.
 - Análisis estadístico, inferencia o entrenamiento de modelos → `ciencia-de-datos`.
 

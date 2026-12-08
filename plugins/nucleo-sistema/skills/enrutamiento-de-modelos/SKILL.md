@@ -5,7 +5,7 @@ description: "Clasifica tareas por riesgo, alcance y cuota para recomendar el mo
 
 # Enrutamiento de Modelos y Tiers de Subagentes
 
-Alinea la capacidad de razonamiento del modelo principal y de los subagentes con el riesgo técnico, la amplitud del cambio y el presupuesto de cuota en Google AI Pro / Antigravity.
+Alinea la capacidad de razonamiento del modelo principal y de los subagentes con el riesgo técnico, la amplitud del cambio y el presupuesto de cuota según los modelos disponibles en el entorno o plan activo de Antigravity.
 
 ## Reglas operativas
 - **No cambias tu propio modelo en caliente**: el selector pertenece al usuario y el cambio rige desde el siguiente turno. Si el modelo activo desentona con el riesgo o derrocha cuota crítica, emite **una sola línea de recomendación justificada** y continúa ejecutando sin bloquear. Si el modelo encaja, no menciones el tema.

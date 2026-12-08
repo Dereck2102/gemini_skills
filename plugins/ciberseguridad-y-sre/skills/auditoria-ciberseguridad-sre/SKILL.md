@@ -36,7 +36,7 @@ Usa [INFORME-AUDITORIA-SRE.template.md](assets/INFORME-AUDITORIA-SRE.template.md
 
 ## Fronteras
 - Mapeo formal de controles contra normas ISO 27001, NIST, COBIT o ITIL → `cumplimiento-iso-itil-cobit-nist`.
-- Auditoría especializada de reglas Cloud Firestore / Storage → `firebase-security-rules-auditor` / subagente `firestore-rules-author`.
+- Auditoría especializada de reglas Cloud Firestore / Storage → `firebase-security-rules-auditor` / subagente `firestore-rules-author` (si el plugin oficial de Firebase está instalado; de lo contrario audítalas con esta skill).
 - Pruebas activas autorizadas de explotación o escaneo con Strix → `penetration-testing-with-strix` / `api-security-testing`.
 
 ## Ejemplo calibrado
@@ -45,6 +45,6 @@ Usa [INFORME-AUDITORIA-SRE.template.md](assets/INFORME-AUDITORIA-SRE.template.md
 
 **Salida:**
 - **Cálculo del SLI observado (24 h):** excluyendo o definiendo explícitamente los `4xx` de cliente inválido según contrato, sobre peticiones elegibles atendidas por el servidor ($48\,900 / (48\,900 + 500) = 48\,900 / 49\,400$) la disponibilidad exitosa observada es del **98.99 %** (o **97.80 %** si el denominador acordado son las 50 000 peticiones brutas).
-- **Dictamen de cumplimiento:** **pendiente del objetivo SLO y ventana contractual** (p. ej. 99.9 % mensual = 43.2 min/mes; 500 fallos `502/504` en un solo día consumen el 100 % de un presupuesto mensual del 99.9 % si el tráfico diario es constante).
+- **Dictamen de cumplimiento:** **pendiente del objetivo SLO y ventana contractual** (p. ej., a volumen constante de 49 400 peticiones elegibles/día —1 482 000/mes—, un SLO mensual de 99.9 % admite ~1 482 fallos en 30 días; 500 fallos `502/504` en 24 h consumen el **33.7 %** del presupuesto mensual en un solo día y a ese ritmo lo agotarían en ~3 días).
 - **Acción SRE inmediata:** correlacionar los 500 errores `502/504` por upstream, despliegue reciente y saturación de pool/timeouts antes de tocar umbrales de alerta.
 

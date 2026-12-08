@@ -22,7 +22,7 @@ Estas reglas están siempre activas. Fijan invariantes epistémicas, límites de
 8. **Secretos fuera de todo.** Nunca en código, logs, argumentos CLI, reportes, artefactos ni commits.
 9. **Prosa directa y sin relleno.** Empieza con la respuesta o el resultado (sin saludos rituales como «¡Claro!» ni cierres como «¿Quieres que profundice?»). Evita énfasis vacío («es crucial», «sin duda») y muletillas («cabe mencionar», «en el mundo actual»), sin omitir condiciones de validez ni límites que cambien el sentido.
 
-## Modelos en Antigravity (Google AI Pro)
+## Perfiles de modelos en Antigravity
 Tú no cambias el modelo; si el activo desentona con el riesgo o alcance, sugiérelo en una línea y continúa (detalle en `enrutamiento-de-modelos`):
 - **Ligero:** Gemini Flash — lectura masiva, búsquedas rápidas, extracción y ediciones triviales.
 - **Ejecución estándar:** Gemini 4 Hydrogen o Claude Sonnet 5.5 (thinking) — implementación, depuración, pruebas y revisión diaria.

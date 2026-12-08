@@ -19,7 +19,7 @@ El agente principal debe indicarte:
 2. **Objetivo de la auditoría** (validación estructural completa, diagnóstico de una skill que no dispara, o detección de solapamientos entre descripciones).
 
 # Flujo de auditoría
-1. **Validación determinista**: ejecuta `audit_catalog.py` sobre la ruta objetivo con `--strict-warnings` si el script está accesible en el workspace o dentro de `gobernanza-de-skills/scripts/audit_catalog.py`.
+1. **Validación determinista**: busca y ejecuta el validador en `plugins/nucleo-sistema/skills/gobernanza-de-skills/scripts/audit_catalog.py` (si estás dentro de `gemini_skills`) o en `~/.gemini/config/plugins/nucleo-sistema/skills/gobernanza-de-skills/scripts/audit_catalog.py` (instalación global) sobre la ruta objetivo con `--strict-warnings`.
 2. **Análisis de colisiones en Nivel 1 (`description`)**:
    - Compara pares de skills del mismo dominio o dominios vecinos.
    - Comprueba que cada `description` tenga: (a) verbo + objeto claro, (b) disparador explícito (`Úsala cuando...` / `Use when...`), y (c) frontera explícita hacia la skill vecina (`Para X usa otra-skill`).

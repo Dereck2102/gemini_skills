@@ -18,7 +18,7 @@ Consulta la matriz de evaluación y controles defensivos en [evaluacion-y-seguri
 
 1. **Acotar contrato operativo y presupuestos**:
    - Fija: caso de uso exacto, presupuesto de latencia (TTFT / p95 total), techo de costo por solicitud, políticas de privacidad/retención de datos enviados al proveedor y comportamiento seguro cuando el modelo duda o cae (*fallback*).
-   - Si usas el SDK oficial de Gemini (`google-genai` / `@google/genai`) o Firebase AI Logic, carga en paralelo `gemini-api-dev` o `firebase-ai-logic-basics` para emplear modelos y firmas vigentes.
+   - Si integras el SDK oficial de Gemini (`google-genai` / `@google/genai`) o Firebase AI Logic, carga `gemini-api-dev` o `firebase-ai-logic-basics` si esos plugins opcionales están instalados; de lo contrario verifica firmas vigentes en la documentación oficial.
 2. **Construir línea base y conjunto de evaluación reservado**:
    - Reúne casos nominales, ambiguos, sin respuesta en la base (*abstención esperada*) y adversariales (*prompt injection* / intento de fuga entre tenants).
    - Registra versión exacta del modelo, temperatura, *system prompt*, esquema JSON estructurado y versión del índice para reproducibilidad completa.
